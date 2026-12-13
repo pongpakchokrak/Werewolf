@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สุ่มบทบาท</title>
+<style>
+  body { font-family: sans-serif; max-width: 420px; margin: 20px auto; padding: 0 12px; font-size: 18px; }
+  input, button { font-size: 18px; padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+  button { cursor: pointer; }
+  .box { border: 1px solid #888; padding: 12px; margin: 12px 0; border-radius: 6px; }
+  #result { font-size: 30px; font-weight: bold; text-align: center; padding: 16px 0; min-height: 40px; }
+  #err { color: red; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h2>สุ่มบทบาท</h2>
+
+<div class="box">
+  <b>1. ผู้ดูแล (ทำครั้งเดียวต่อเกม)</b>
+  <button onclick="makeSeed()">สร้างรหัสเกม</button>
+  <input id="seedOut" readonly placeholder="รหัสเกมจะขึ้นตรงนี้">
+  <small id="countInfo"></small>
+</div>
+
+<div class="box">
+  <b>2. ผู้เล่นแต่ละคน</b>
+  <input id="seed" inputmode="numeric" placeholder="ใส่รหัสเกม">
+  <input id="num" type="number" inputmode="numeric" min="1" placeholder="เลขที่ของคุณ (ผู้ดูแลกำหนด)">
+  <button onclick="draw()">ดูบทบาทของฉัน</button>
+  <div id="err"></div>
+  <div id="result"></div>
+</div>
+
+<script>
+// ===== ตั้งค่าบทบาท: แก้จำนวนได้เลย หรือเพิ่ม/ลบบรรทัดได้ในอนาคต =====
+const ROLES = [
+  { name: "บอดี้การ์ด", count: 1 },
+  { name: "พยากรณ์",    count: 1 },
+  { name: "หมาป่า",     count: 2 },
+  { name: "ลูกหมา",     count: 1 },
+  { name: "ชู่",        count: 1 },
+  { name: "นายพราน",    count: 1 },
+  { name: "ชาวบ้าน",    count: 3 },
+];
+// ======================================================================
+
+// รายการบทบาททั้งหมดตามจำนวนที่ตั้งไว้
+function fullList() {
+  const list = [];
+  ROLES.forEach(r => { for (let i = 0; i < r.count; i++) list.push(r.name); });
+  return list;
+}
+
+// ตัวสุ่มที่ได้ผลเหมือนกันทุกเครื่องเมื่อใช้ seed เดียวกัน
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// สลับลำดับบทบาทตาม seed (Fisher-Yates)
+function shuffledDeck(seed) {
+  const deck = fullList();
+  const rng = mulberry32(seed);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+document.getElementById("countInfo").textContent =
+  "จำนวนผู้เล่นทั้งหมด: " + fullList().length + " คน";
+
+function makeSeed() {
+  const s = Math.floor(100000 + Math.random() * 900000);
+  document.getElementById("seedOut").value = s;
+}
+
+function draw() {
+  const err = document.getElementById("err");
+  const result = document.getElementById("result");
+  err.textContent = "";
+  result.textContent = "";
+
+  const seed = parseInt(document.getElementById("seed").value, 10);
+  const num = parseInt(document.getElementById("num").value, 10);
+  const total = fullList().length;
+
+  if (isNaN(seed)) { err.textContent = "กรุณาใส่รหัสเกม"; return; }
+  if (isNaN(num) || num < 1 || num > total) {
+    err.textContent = "เลขที่ต้องอยู่ระหว่าง 1 ถึง " + total;
+    return;
+  }
+
+  const deck = shuffledDeck(seed);
+  result.textContent = "คุณคือ: " + deck[num - 1];
+}
+</script>
+</body>
+</html>
