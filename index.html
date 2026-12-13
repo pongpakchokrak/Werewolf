@@ -60,13 +60,17 @@
   }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
 
-  input, select {
+  input, textarea {
     width: 100%; font-size: 16px; padding: 11px; border-radius: 10px;
     border: 1px solid var(--line); background: #0c0f20; color: var(--text);
     font-family: inherit;
   }
-  input:focus, select:focus { outline: none; border-color: var(--red2); }
-  .code-input { font-size: 24px; letter-spacing: 4px; text-align: center; font-weight: bold; color: var(--gold); }
+  textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+  input:focus, textarea:focus { outline: none; border-color: var(--red2); }
+  .code-input {
+    font-size: 24px; letter-spacing: 4px; text-align: center;
+    font-weight: bold; color: var(--gold);
+  }
 
   .roles-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -86,20 +90,6 @@
   }
   .total b { color: var(--gold); }
 
-  .player-row {
-    display: grid; grid-template-columns: 30px 1fr 1.1fr; gap: 8px;
-    align-items: center; margin-bottom: 8px;
-  }
-  .seatno {
-    width: 28px; height: 28px; border-radius: 50%; background: #0c0f20;
-    border: 1px solid var(--line); color: var(--muted);
-    display: flex; align-items: center; justify-content: center; font-size: 13px;
-  }
-  .player-row input, .player-row select { padding: 9px; font-size: 15px; }
-
-  .status { font-size: 14px; margin: 10px 0 4px; color: var(--muted); }
-  .status.ok { color: var(--ok); }
-
   .btn {
     width: 100%; padding: 14px; margin-top: 10px; font-size: 17px; font-weight: bold;
     border: none; border-radius: 12px; color: #fff; cursor: pointer; font-family: inherit;
@@ -116,10 +106,10 @@
     text-align: center; font-size: 30px; font-weight: bold; letter-spacing: 5px;
     color: var(--gold); padding: 12px; border: 2px dashed var(--red); border-radius: 14px;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: left; }
   th { color: var(--muted); font-weight: normal; font-size: 12px; }
-  td.token { font-family: monospace; color: var(--gold); font-size: 15px; }
+  td.num { width: 42px; color: var(--muted); }
 
   .reveal {
     text-align: center; padding: 26px 12px; border-radius: 16px;
@@ -150,42 +140,60 @@
 <!-- ================= แอดมิน ================= -->
 <div class="panel show" id="panelAdmin">
 
-  <div class="card">
-    <h3><span class="step">1</span> ตั้งค่าบทบาทและจำนวนคน</h3>
-    <div id="roleSettings"></div>
-    <div class="total">
-      <span>จำนวนผู้เล่นทั้งหมด</span><b id="totalInfo">0 คน</b>
+  <!-- หน้าล็อกรหัสผ่าน -->
+  <div class="card" id="loginBox">
+    <h3><span class="step">🔒</span> เข้าสู่ระบบแอดมิน</h3>
+    <label>รหัสผ่าน</label>
+    <input id="adminPass" type="password" placeholder="ใส่รหัสผ่านแอดมิน"
+           onkeydown="if(event.key==='Enter') login()">
+    <button class="btn" onclick="login()">เข้าสู่ระบบ</button>
+    <div class="error" id="loginErr"></div>
+  </div>
+
+  <!-- ส่วนแอดมินหลังล็อกอิน -->
+  <div id="adminArea" class="hidden">
+
+    <div class="card">
+      <h3><span class="step">1</span> ตั้งค่าบทบาทและจำนวนคน</h3>
+      <div id="roleSettings"></div>
+      <div class="total">
+        <span>จำนวนผู้เล่นทั้งหมด</span><b id="totalInfo">0 คน</b>
+      </div>
     </div>
-  </div>
 
-  <div class="card">
-    <h3><span class="step">2</span> รหัสห้อง</h3>
-    <input id="roomCode" class="code-input" inputmode="numeric" value="12345678">
-    <div class="hint">รหัสนี้ใช้คำนวณรหัสส่วนตัวของผู้เล่น ถ้าเปลี่ยนรหัสหลังสร้างห้อง ให้กดสร้างห้องใหม่</div>
-  </div>
-
-  <div class="card">
-    <h3><span class="step">3</span> ใส่ชื่อและเลือกบทบาท</h3>
-    <div class="hint" style="margin:0 0 10px">เลือกบทบาทให้แต่ละคนเอง หรือกดสุ่มให้ทั้งหมดแล้วแก้ทีหลังได้</div>
-    <div id="playerRows"></div>
-    <div class="status" id="assignStatus"></div>
-    <button class="btn ghost" onclick="randomizeAll()">🎲 สุ่มบทบาทให้ทั้งหมด</button>
-    <button class="btn" onclick="createRoom()">🌙 สร้างห้อง</button>
-    <div class="error" id="adminErr"></div>
-  </div>
-
-  <div class="card hidden" id="adminResult">
-    <h3><span class="step">4</span> ผลของแอดมิน</h3>
-    <label>รหัสห้อง</label>
-    <div class="roomcode" id="roomOut"></div>
-    <div class="hint">
-      ส่งให้แต่ละคนแบบส่วนตัว: <b>รหัสห้อง + เลขที่ + รหัสส่วนตัว</b><br>
-      ตารางนี้สำหรับแอดมินเท่านั้น อย่าให้ผู้เล่นเห็น
+    <div class="card">
+      <h3><span class="step">2</span> ชื่อผู้เล่น <small style="color:var(--muted);font-weight:normal">(ไม่บังคับ)</small></h3>
+      <textarea id="names" placeholder="สมชาย&#10;สมหญิง&#10;..."></textarea>
+      <div class="hint">ใส่ทีละบรรทัดตามลำดับเลขที่ ถ้าไม่ใส่ ระบบจะตั้งชื่อเป็น "คนที่ 1", "คนที่ 2" ให้</div>
     </div>
-    <table>
-      <thead><tr><th>เลขที่</th><th>ชื่อ</th><th>บทบาท</th><th>รหัสส่วนตัว</th></tr></thead>
-      <tbody id="adminTable"></tbody>
-    </table>
+
+    <div class="card">
+      <h3><span class="step">3</span> สร้างห้องใหม่</h3>
+      <button class="btn" onclick="createRoom()">🌙 สุ่มรหัสห้องและบทบาท</button>
+      <div class="error" id="adminErr"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step">🔍</span> ดูผลห้องเดิม</h3>
+      <label>รหัสห้อง</label>
+      <input id="oldRoom" class="code-input" inputmode="numeric" placeholder="ใส่รหัสห้องเดิม">
+      <button class="btn ghost" onclick="loadRoom()">ดูผลห้องนี้</button>
+      <div class="error" id="loadErr"></div>
+    </div>
+
+    <div class="card hidden" id="adminResult">
+      <h3><span class="step">4</span> ผลของแอดมิน</h3>
+      <div class="roomcode" id="roomOut"></div>
+      <div class="hint">
+        ส่งให้แต่ละคนแบบส่วนตัว: <b>รหัสห้อง + เลขที่</b><br>
+        ตารางนี้สำหรับแอดมินเท่านั้น อย่าให้ผู้เล่นเห็น
+      </div>
+      <table>
+        <thead><tr><th>เลขที่</th><th>ชื่อ</th><th>บทบาท</th></tr></thead>
+        <tbody id="adminTable"></tbody>
+      </table>
+    </div>
+
   </div>
 </div>
 
@@ -197,8 +205,6 @@
     <input id="pRoom" class="code-input" inputmode="numeric" placeholder="รหัสห้อง">
     <label>เลขที่ของคุณ</label>
     <input id="pSeat" type="number" inputmode="numeric" min="1" placeholder="เลขที่ที่แอดมินแจ้ง">
-    <label>รหัสส่วนตัว</label>
-    <input id="pToken" inputmode="numeric" placeholder="รหัส 6 หลักที่แอดมินแจ้ง">
     <button class="btn" onclick="draw()">🌙 เปิดไพ่</button>
     <div class="error" id="pErr"></div>
     <div id="pResult"></div>
@@ -208,7 +214,9 @@
 </div>
 
 <script>
-// ===== ตั้งค่าบทบาท: เพิ่ม/ลบได้ที่นี่ (count คือค่าเริ่มต้น) =====
+// ===== ตั้งค่า =====
+const ADMIN_PASSWORD = "1234";   // เปลี่ยนรหัสผ่านแอดมินที่นี่
+
 const DEFAULT_ROLES = [
   { name: "บอดี้การ์ด", emo: "🛡️", count: 1 },
   { name: "พยากรณ์",    emo: "🔮", count: 1 },
@@ -218,12 +226,9 @@ const DEFAULT_ROLES = [
   { name: "นายพราน",    emo: "🏹", count: 1 },
   { name: "ชาวบ้าน",    emo: "🏘️", count: 3 },
 ];
-// ==================================================================
+// ===================
 
 const ROLES = DEFAULT_ROLES.map(r => ({ ...r }));
-let names = [];   // ชื่อผู้เล่นแยกตามเลขที่
-let assign = [];  // บทบาทแยกตามเลขที่
-
 const $ = id => document.getElementById(id);
 
 function showTab(which) {
@@ -237,29 +242,55 @@ function showTab(which) {
 function total() { return ROLES.reduce((s, r) => s + r.count, 0); }
 function roleByName(n) { return ROLES.find(r => r.name === n); }
 
-// ----- ตัวช่วยสร้างรหัสส่วนตัว (ผูกกับรหัสห้อง เลขที่ และบทบาท) -----
-function fnv(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-function tokenFor(room, seat, role) {
-  return String(100000 + (fnv(room + "|" + seat + "|" + role) % 900000));
+// ----- การสุ่มที่ได้ผลเหมือนกันทุกเครื่องเมื่อใช้รหัสห้องเดียวกัน -----
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
 }
 
-// ----- ส่วนตั้งค่าบทบาท -----
+function shuffledDeck(seed) {
+  const deck = [];
+  ROLES.forEach(r => { for (let i = 0; i < r.count; i++) deck.push(r.name); });
+  const rng = mulberry32(seed);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+// ----- ล็อกอินแอดมิน -----
+let unlocked = false;
+
+function login() {
+  const pass = $("adminPass").value;
+  if (pass === ADMIN_PASSWORD) {
+    unlocked = true;
+    $("loginBox").classList.add("hidden");
+    $("adminArea").classList.remove("hidden");
+    $("loginErr").textContent = "";
+    $("adminPass").value = "";
+  } else {
+    $("loginErr").textContent = "รหัสผ่านไม่ถูกต้อง";
+  }
+}
+
+// ----- ตั้งค่าบทบาท -----
 function renderRoleSettings() {
   const box = $("roleSettings");
   box.innerHTML = "";
   ROLES.forEach(r => {
     const row = document.createElement("div");
     row.className = "roles-row";
+
     const label = document.createElement("div");
     label.className = "role-name";
     label.textContent = r.emo + " " + r.name;
+
     const st = document.createElement("div");
     st.className = "stepper";
     const minus = document.createElement("button");
@@ -268,8 +299,10 @@ function renderRoleSettings() {
     span.textContent = r.count;
     const plus = document.createElement("button");
     plus.textContent = "+";
-    minus.onclick = () => { if (r.count > 0) { r.count--; onRolesChanged(); } };
-    plus.onclick  = () => { if (r.count < 20) { r.count++; onRolesChanged(); } };
+
+    minus.onclick = () => { if (r.count > 0) { r.count--; renderRoleSettings(); } };
+    plus.onclick  = () => { if (r.count < 20) { r.count++; renderRoleSettings(); } };
+
     st.append(minus, span, plus);
     row.append(label, st);
     box.appendChild(row);
@@ -277,109 +310,43 @@ function renderRoleSettings() {
   $("totalInfo").textContent = total() + " คน";
 }
 
-function onRolesChanged() {
-  renderRoleSettings();
-  syncRows();
-}
-
-// ----- ส่วนรายชื่อและบทบาท -----
-function syncRows() {
-  const n = total();
-  while (names.length < n) { names.push(""); assign.push(""); }
-  names.length = n;
-  assign.length = n;
-  renderRows();
-}
-
-function renderRows() {
-  const box = $("playerRows");
-  box.innerHTML = "";
-  for (let i = 0; i < names.length; i++) {
-    const row = document.createElement("div");
-    row.className = "player-row";
-
-    const seat = document.createElement("div");
-    seat.className = "seatno";
-    seat.textContent = i + 1;
-
-    const inp = document.createElement("input");
-    inp.placeholder = "ชื่อผู้เล่น";
-    inp.value = names[i];
-    inp.oninput = () => { names[i] = inp.value.trim(); updateStatus(); };
-
-    const sel = document.createElement("select");
-    sel.innerHTML = '<option value="">— เลือกบทบาท —</option>' +
-      ROLES.map(r => `<option value="${r.name}">${r.emo} ${r.name}</option>`).join("");
-    sel.value = assign[i];
-    sel.onchange = () => { assign[i] = sel.value; updateStatus(); };
-
-    row.append(seat, inp, sel);
-    box.appendChild(row);
-  }
-  updateStatus();
-}
-
-function updateStatus() {
-  const n = names.length;
-  const namedCount = names.filter(Boolean).length;
-  const roleCount = assign.filter(Boolean).length;
-  const st = $("assignStatus");
-  st.textContent = `ใส่ชื่อแล้ว ${namedCount}/${n} · เลือกบทบาทแล้ว ${roleCount}/${n}`;
-  st.classList.toggle("ok", namedCount === n && roleCount === n);
-}
-
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function randomizeAll() {
-  const pool = [];
-  ROLES.forEach(r => { for (let i = 0; i < r.count; i++) pool.push(r.name); });
-  assign = shuffle(pool);
-  renderRows();
-}
-
-// ----- สร้างห้อง -----
-function createRoom() {
-  const err = $("adminErr");
-  err.textContent = "";
-  const room = $("roomCode").value.trim();
-  const n = total();
-
-  if (n < 3) { err.textContent = "ต้องมีผู้เล่นอย่างน้อย 3 คน"; return; }
-  if (!/^\d+$/.test(room)) { err.textContent = "รหัสห้องต้องเป็นตัวเลขเท่านั้น"; return; }
-  if (names.some(x => !x)) { err.textContent = "ใส่ชื่อผู้เล่นให้ครบทุกช่อง"; return; }
-  if (assign.some(x => !x)) { err.textContent = "เลือกบทบาทให้ครบทุกคน หรือกดสุ่มก่อน"; return; }
-
-  for (const r of ROLES) {
-    const used = assign.filter(x => x === r.name).length;
-    if (used !== r.count) {
-      err.textContent = `บทบาท "${r.name}" ต้องมี ${r.count} คน (ตอนนี้ ${used} คน)`;
-      return;
-    }
-  }
-
-  $("roomOut").textContent = room;
+// ----- แสดงผลตาราง -----
+function showResult(code, deck) {
+  const raw = $("names").value.split("\n").map(s => s.trim());
+  $("roomOut").textContent = code;
   const tb = $("adminTable");
   tb.innerHTML = "";
-  assign.forEach((role, i) => {
+  deck.forEach((role, i) => {
     const tr = document.createElement("tr");
-    const tds = [0, 1, 2, 3].map(() => document.createElement("td"));
-    tds[0].textContent = i + 1;
-    tds[1].textContent = names[i];
-    tds[2].textContent = roleByName(role).emo + " " + role;
-    tds[3].className = "token";
-    tds[3].textContent = tokenFor(room, i + 1, role);
-    tr.append(...tds);
+    const tdNum = document.createElement("td");
+    tdNum.className = "num";
+    tdNum.textContent = i + 1;
+    const tdName = document.createElement("td");
+    tdName.textContent = raw[i] || ("คนที่ " + (i + 1));
+    const tdRole = document.createElement("td");
+    tdRole.textContent = roleByName(role).emo + " " + role;
+    tr.append(tdNum, tdName, tdRole);
     tb.appendChild(tr);
   });
-
   $("adminResult").classList.remove("hidden");
   $("adminResult").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ----- สร้างห้องใหม่ (รหัสและบทบาทสุ่มอัตโนมัติ) -----
+function createRoom() {
+  $("adminErr").textContent = "";
+  if (total() < 3) { $("adminErr").textContent = "ต้องมีผู้เล่นอย่างน้อย 3 คน"; return; }
+  const code = String(10000000 + Math.floor(Math.random() * 90000000));
+  showResult(code, shuffledDeck(parseInt(code, 10)));
+}
+
+// ----- ดูผลห้องเดิม -----
+function loadRoom() {
+  $("loadErr").textContent = "";
+  const code = $("oldRoom").value.trim();
+  if (!/^\d+$/.test(code)) { $("loadErr").textContent = "รหัสห้องต้องเป็นตัวเลข"; return; }
+  if (total() < 3) { $("loadErr").textContent = "ต้องมีผู้เล่นอย่างน้อย 3 คน"; return; }
+  showResult(code, shuffledDeck(parseInt(code, 10)));
 }
 
 // ----- ผู้เล่นเปิดไพ่ -----
@@ -389,31 +356,25 @@ function draw() {
   err.textContent = "";
   out.innerHTML = "";
 
-  const room = $("pRoom").value.trim();
+  const code = $("pRoom").value.trim();
   const seat = parseInt($("pSeat").value, 10);
-  const token = $("pToken").value.trim();
+  const n = total();
 
-  if (!room) { err.textContent = "กรุณาใส่รหัสห้อง"; return; }
-  if (!(seat >= 1)) { err.textContent = "กรุณาใส่เลขที่ให้ถูกต้อง"; return; }
-  if (!token) { err.textContent = "กรุณาใส่รหัสส่วนตัว"; return; }
+  if (!/^\d+$/.test(code)) { err.textContent = "กรุณาใส่รหัสห้องให้ถูกต้อง"; return; }
+  if (!(seat >= 1 && seat <= n)) { err.textContent = "เลขที่ต้องอยู่ระหว่าง 1 ถึง " + n; return; }
 
-  const hit = ROLES.find(r => tokenFor(room, seat, r.name) === token);
-  if (!hit) {
-    err.textContent = "รหัสส่วนตัวไม่ถูกต้อง ตรวจรหัสห้องและเลขที่อีกครั้ง";
-    return;
-  }
+  const role = roleByName(shuffledDeck(parseInt(code, 10))[seat - 1]);
 
   const box = document.createElement("div");
   box.className = "reveal";
   box.innerHTML = '<div class="emo"></div><div class="rname"></div><div class="tip">🌑 ดูแล้วอย่าบอกใครนะ</div>';
-  box.querySelector(".emo").textContent = hit.emo;
-  box.querySelector(".rname").textContent = hit.name;
+  box.querySelector(".emo").textContent = role.emo;
+  box.querySelector(".rname").textContent = role.name;
   out.appendChild(box);
 }
 
 // ----- เริ่มต้น -----
 renderRoleSettings();
-syncRows();
 </script>
 </body>
 </html>
