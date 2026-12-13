@@ -60,15 +60,14 @@
   }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
 
-  input, textarea {
+  input {
     width: 100%; font-size: 16px; padding: 11px; border-radius: 10px;
     border: 1px solid var(--line); background: #0c0f20; color: var(--text);
     font-family: inherit;
   }
-  textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
-  input:focus, textarea:focus { outline: none; border-color: var(--red2); }
+  input:focus { outline: none; border-color: var(--red2); }
   .code-input {
-    font-size: 24px; letter-spacing: 4px; text-align: center;
+    font-size: 26px; letter-spacing: 8px; text-align: center;
     font-weight: bold; color: var(--gold);
   }
 
@@ -111,17 +110,35 @@
   .error { color: var(--red2); font-size: 14px; margin-top: 10px; min-height: 18px; }
   .hint { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
 
-  .roomcode {
-    text-align: center; font-size: 30px; font-weight: bold; letter-spacing: 5px;
-    color: var(--gold); padding: 12px; border: 2px dashed var(--red); border-radius: 14px;
+  /* แดชบอร์ดเรียลไทม์ */
+  .live { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ok); margin-right: 6px; animation: blink 1.2s infinite;
   }
-  .openinfo { margin-top: 12px; font-size: 15px; color: var(--ok); }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .roomcode {
+    text-align: center; font-size: 40px; font-weight: bold; letter-spacing: 10px;
+    color: var(--gold); padding: 10px; border: 2px dashed var(--red); border-radius: 14px; margin: 10px 0;
+  }
+  .progress { height: 10px; background: #0c0f20; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .progress > div {
+    height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width .5s ease;
+  }
+  .stat { font-size: 15px; margin: 8px 0 4px; }
+  .stat b { color: var(--gold); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    font-size: 13px; padding: 4px 10px; border-radius: 99px;
+    background: #0c0f20; border: 1px solid var(--line);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 12px; }
   th, td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: left; }
   th { color: var(--muted); font-weight: normal; font-size: 12px; }
-  td.num { width: 42px; color: var(--muted); }
-  .st-done { color: var(--ok); }
-  .st-wait { color: var(--muted); }
+  td.num { width: 36px; color: var(--muted); }
+  td.time { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .empty { text-align: center; color: var(--muted); padding: 16px 0; font-size: 14px; }
 
   .reveal {
     text-align: center; padding: 26px 12px; border-radius: 16px;
@@ -178,37 +195,36 @@
     </div>
 
     <div class="card">
-      <h3><span class="step">2</span> ชื่อผู้เล่น <small style="color:var(--muted);font-weight:normal">(ไม่บังคับ)</small></h3>
-      <textarea id="names" placeholder="สมชาย&#10;สมหญิง&#10;..."></textarea>
-      <div class="hint">ใส่ทีละบรรทัดตามลำดับเลขที่ ถ้าไม่ใส่ ระบบจะตั้งชื่อเป็น "คนที่ 1", "คนที่ 2" ให้</div>
-    </div>
-
-    <div class="card">
-      <h3><span class="step">3</span> สร้างห้องใหม่</h3>
-      <button class="btn" id="createBtn" onclick="createRoom()">🌙 สุ่มรหัสห้องและบทบาท</button>
+      <h3><span class="step">2</span> สร้างห้องใหม่</h3>
+      <div class="hint">ระบบจะสุ่มรหัสห้อง 4 หลักให้อัตโนมัติ ผู้เล่นใส่ชื่อเองตอนเปิดไพ่</div>
+      <button class="btn" id="createBtn" onclick="createRoom()">🌙 สร้างห้อง</button>
       <div class="error" id="adminErr"></div>
     </div>
 
     <div class="card">
-      <h3><span class="step">🔍</span> ดูห้องเดิม</h3>
-      <label>รหัสห้อง</label>
-      <input id="oldRoom" class="code-input" inputmode="numeric" placeholder="ใส่รหัสห้องเดิม">
+      <h3><span class="step">3</span> ดูห้องเดิม</h3>
+      <label>รหัสห้อง 4 หลัก</label>
+      <input id="oldRoom" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000">
       <button class="btn ghost" onclick="loadRoom()">ดูห้องนี้</button>
       <div class="error" id="loadErr"></div>
     </div>
 
     <div class="card hidden" id="adminResult">
-      <h3><span class="step">4</span> แดชบอร์ดห้อง</h3>
-      <div class="roomcode" id="roomOut"></div>
-      <div class="openinfo" id="openInfo"></div>
-      <div class="hint">
-        ส่งรหัสห้องให้ทุกคน และบอกเลขที่ของแต่ละคนแบบส่วนตัว<br>
-        หน้านี้อัปเดตอัตโนมัติทุก 5 วินาที ตารางนี้สำหรับแอดมินเท่านั้น
+      <div class="live">
+        <span><span class="dot"></span>เรียลไทม์</span>
+        <span id="lastUpdate"></span>
       </div>
+      <div class="roomcode" id="roomOut"></div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="stat" id="openInfo"></div>
+      <div class="hint" style="margin-top:4px">เหลือบทบาทที่ยังไม่มีคนเปิด</div>
+      <div class="chips" id="remainChips"></div>
       <table>
-        <thead><tr><th>เลขที่</th><th>ชื่อ</th><th>บทบาท</th><th>สถานะ</th></tr></thead>
+        <thead><tr><th>#</th><th>ชื่อ</th><th>บทบาท</th><th>เวลา</th></tr></thead>
         <tbody id="adminTable"></tbody>
       </table>
+      <div class="empty hidden" id="emptyMsg">ยังไม่มีคนเปิดไพ่</div>
+      <div class="hint">ตารางนี้สำหรับแอดมินเท่านั้น อย่าให้ผู้เล่นเห็น</div>
     </div>
 
   </div>
@@ -218,10 +234,10 @@
 <div class="panel" id="panelPlayer">
   <div class="card">
     <h3>🃏 เปิดไพ่ของคุณ</h3>
-    <label>รหัสห้อง</label>
-    <input id="pRoom" class="code-input" inputmode="numeric" placeholder="รหัสห้อง">
-    <label>เลขที่ของคุณ</label>
-    <input id="pSeat" type="number" inputmode="numeric" min="1" placeholder="เลขที่ที่แอดมินแจ้ง">
+    <label>รหัสห้อง 4 หลัก</label>
+    <input id="pRoom" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000">
+    <label>ชื่อของคุณ</label>
+    <input id="pName" placeholder="ใส่ชื่อของคุณ" maxlength="30">
     <button class="btn" id="drawBtn" onclick="draw()">🌙 เปิดไพ่</button>
     <div class="error" id="pErr"></div>
     <div id="pResult"></div>
@@ -232,7 +248,7 @@
 
 <script>
 // ===== ตั้งค่า =====
-const API_URL = "https://script.google.com/macros/s/AKfycbxVKl1CuxeKSEpX17_S6KW0CKacMHSYwImgEbRE1iqJ0ifAErrskpbzErbSZsqyKamE/exec";   // URL ที่ลงท้ายด้วย /exec
+const API_URL = "https://script.google.com/macros/s/AKfycbxVKl1CuxeKSEpX17_S6KW0CKacMHSYwImgEbRE1iqJ0ifAErrskpbzErbSZsqyKamE/exec";
 
 const DEFAULT_ROLES = [
   { name: "บอดี้การ์ด", emo: "🛡️", count: 1 },
@@ -278,7 +294,7 @@ async function login() {
     $("loginBox").classList.add("hidden");
     $("adminArea").classList.remove("hidden");
   } catch (e) {
-    $("loginErr").textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบ API_URL";
+    $("loginErr").textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
   }
 }
 
@@ -343,7 +359,6 @@ async function createRoom() {
   err.textContent = "";
   if (total() < 3) { err.textContent = "ต้องมีผู้เล่นอย่างน้อย 3 คน"; return; }
 
-  const names = $("names").value.split("\n").map(s => s.trim());
   const btn = $("createBtn");
   btn.disabled = true;
   try {
@@ -351,10 +366,9 @@ async function createRoom() {
       action: "admin_create",
       password: adminPw,
       roles: JSON.stringify(ROLES),
-      names: JSON.stringify(names),
     });
     if (!d.ok) { err.textContent = d.error; return; }
-    showDashboard(d.code, d.rows);
+    showDashboard(d);
   } catch (e) {
     err.textContent = "สร้างห้องไม่สำเร็จ ลองใหม่อีกครั้ง";
   } finally {
@@ -367,60 +381,77 @@ async function loadRoom() {
   const err = $("loadErr");
   err.textContent = "";
   const code = $("oldRoom").value.trim();
-  if (!/^\d+$/.test(code)) { err.textContent = "รหัสห้องต้องเป็นตัวเลข"; return; }
+  if (!/^\d{4}$/.test(code)) { err.textContent = "รหัสห้องต้องเป็นตัวเลข 4 หลัก"; return; }
   try {
     const d = await api({ action: "admin_get", password: adminPw, code });
     if (!d.ok) { err.textContent = d.error; return; }
-    showDashboard(d.code, d.rows);
+    showDashboard(d);
   } catch (e) {
     err.textContent = "โหลดห้องไม่สำเร็จ";
   }
 }
 
-// ----- แดชบอร์ด -----
-function showDashboard(code, rows) {
-  currentCode = code;
-  $("roomOut").textContent = code;
-  renderRows(rows);
+// ----- แดชบอร์ดเรียลไทม์ -----
+function showDashboard(d) {
+  currentCode = d.code;
   $("adminResult").classList.remove("hidden");
+  renderDashboard(d);
   $("adminResult").scrollIntoView({ behavior: "smooth", block: "start" });
   clearInterval(pollTimer);
-  pollTimer = setInterval(refreshRoom, 5000);
+  pollTimer = setInterval(refreshRoom, 3000);
 }
 
 async function refreshRoom() {
   if (!currentCode) return;
   try {
     const d = await api({ action: "admin_get", password: adminPw, code: currentCode });
-    if (d.ok) renderRows(d.rows);
+    if (d.ok) renderDashboard(d);
   } catch (e) { /* ข้ามรอบนี้ไป */ }
 }
 
-function renderRows(rows) {
+function renderDashboard(d) {
+  $("roomOut").textContent = d.code;
+
+  const pct = d.total ? Math.round((d.joined / d.total) * 100) : 0;
+  $("progressBar").style.width = pct + "%";
+  $("openInfo").innerHTML = "เปิดไพ่แล้ว <b>" + d.joined + "</b> / " + d.total + " คน";
+
+  const chips = $("remainChips");
+  chips.innerHTML = "";
+  if (d.remain.length === 0) {
+    const c = document.createElement("span");
+    c.className = "chip";
+    c.textContent = "ครบแล้ว ✅";
+    chips.appendChild(c);
+  } else {
+    d.remain.forEach(r => {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.textContent = r.emo + " " + r.name + " × " + r.count;
+      chips.appendChild(c);
+    });
+  }
+
   const tb = $("adminTable");
   tb.innerHTML = "";
-  rows.forEach(r => {
+  d.players.forEach((p, i) => {
     const tr = document.createElement("tr");
-
     const tdNum = document.createElement("td");
     tdNum.className = "num";
-    tdNum.textContent = r.seat;
-
+    tdNum.textContent = i + 1;
     const tdName = document.createElement("td");
-    tdName.textContent = r.name;
-
+    tdName.textContent = p.name;
     const tdRole = document.createElement("td");
-    tdRole.textContent = r.emo + " " + r.role;
-
-    const tdSt = document.createElement("td");
-    tdSt.textContent = r.drawn ? "✅ เปิดแล้ว" : "⏳ ยังไม่เปิด";
-    tdSt.className = r.drawn ? "st-done" : "st-wait";
-
-    tr.append(tdNum, tdName, tdRole, tdSt);
+    tdRole.textContent = p.emo + " " + p.role;
+    const tdTime = document.createElement("td");
+    tdTime.className = "time";
+    tdTime.textContent = new Date(p.time).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    tr.append(tdNum, tdName, tdRole, tdTime);
     tb.appendChild(tr);
   });
-  const opened = rows.filter(r => r.drawn).length;
-  $("openInfo").textContent = `เปิดไพ่แล้ว ${opened}/${rows.length} คน`;
+  $("emptyMsg").classList.toggle("hidden", d.players.length > 0);
+
+  $("lastUpdate").textContent = "อัปเดต " + new Date().toLocaleTimeString("th-TH");
 }
 
 // ----- ผู้เล่นเปิดไพ่ -----
@@ -431,14 +462,14 @@ async function draw() {
   out.innerHTML = "";
 
   const code = $("pRoom").value.trim();
-  const seat = $("pSeat").value.trim();
-  if (!/^\d+$/.test(code)) { err.textContent = "กรุณาใส่รหัสห้องให้ถูกต้อง"; return; }
-  if (!/^\d+$/.test(seat)) { err.textContent = "กรุณาใส่เลขที่ให้ถูกต้อง"; return; }
+  const name = $("pName").value.trim();
+  if (!/^\d{4}$/.test(code)) { err.textContent = "รหัสห้องต้องเป็นตัวเลข 4 หลัก"; return; }
+  if (!name) { err.textContent = "กรุณาใส่ชื่อของคุณ"; return; }
 
   const btn = $("drawBtn");
   btn.disabled = true;
   try {
-    const d = await api({ action: "player_draw", code, seat });
+    const d = await api({ action: "player_join", code, name });
     if (!d.ok) { err.textContent = d.error; return; }
 
     const box = document.createElement("div");
